@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html>
+<head><title>Control Center Reports</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/colors.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/dark.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/typography.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/elevation.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/icons.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/tokens/base.css">
+<link rel="stylesheet" href="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/styles.css">
+<script src="_ds/lumana-lumix-cloud-design-system-git-1b2e75e8-6731-4899-a6b5-0c0f64d44f4b/_ds_bundle.js"></script>
+<style>html,body{height:100%;margin:0}a{color:var(--color-link-default)}a:hover{color:var(--color-link-hover)}</style>
+</helmet>
+<div class="{{ themeClass }}" style="display:flex;height:100vh;min-height:0;font-family:var(--font-sans);background:var(--color-elevation-surface-default);color:var(--color-text-default)">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Sidebar" items="{{ navItems }}" value="{{ page }}" onSelect="{{ setPage }}" logo-src="assets/logo-mark-alt.svg" hint-size="65px,100%"></x-import>
+<main style="flex:1;display:flex;flex-direction:column;min-width:0;min-height:0">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-shrink:0;height:49px;padding:0 24px;background:var(--elevation-surface);border-bottom:1px solid var(--color-border-default);font-size:14px;line-height:20px">
+<div style="display:flex;align-items:center">
+<span style="padding:2px 5px">Control Center</span>
+<span class="ui-icon-expand-arrow" style="margin:0 16px;font-size:12px;transform:rotate(-90deg);color:var(--color-icon-default)"></span>
+<span style="padding:2px 5px">{{ pageTitle }}</span>
+</div>
+<sc-if value="{{ isReports }}" hint-placeholder-val="{{ true }}">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Export CSV" type="default" icon-class="ui-icon-download" hint-size="120px,32px"></x-import>
+</sc-if>
+</div>
+
+<div style="flex:1;min-height:0;position:relative;overflow:hidden;display:flex;flex-direction:column">
+<sc-if value="{{ isReports }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Incident reports" style="flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:24px 32px;position:relative;overflow:hidden">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Search" placeholder="Search ID, alert name, zone, operator" value="{{ rf.q }}" onChange="{{ rSearch }}" onClear="{{ rSearchClear }}" hint-size="300px,40px" style="width:300px"></x-import>
+<div style="position:relative">
+<div onClick="{{ pkOpenFn.r }}" style="display:flex;align-items:center;gap:8px;height:40px;min-width:150px;padding:0 12px;border:1px solid var(--color-border-input-default);border-radius:4px;background:var(--color-background-input-default);cursor:pointer;font-size:14px;line-height:24px;white-space:nowrap;color:var(--color-text-default)" style-hover="border-color:var(--color-border-button-default-hover)">
+<span class="ui-icon-calendar" style="font-size:16px;color:var(--color-icon-default)"></span><span>{{ dateLabel.r }}</span>
+</div>
+<sc-if value="{{ pkOpen.r }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ pkCancel }}" style="position:fixed;inset:0;z-index:19"></div>
+<div style="position:absolute;top:44px;left:0;z-index:20;width:476px;max-width:calc(100vw - 120px);display:flex;flex-direction:column;background:var(--color-elevation-surface-overlay-default);border:1px solid var(--color-border-default);border-radius:4px;box-shadow:var(--shadow-md)">
+<div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-bottom:1px solid var(--color-border-default)">
+<div style="display:flex;gap:16px;height:100%">
+<sc-for list="{{ pkTabs }}" as="pt" hint-placeholder-count="2">
+<div onClick="{{ pt.on }}" style="display:flex;align-items:center;height:100%;cursor:pointer;font-size:14px;line-height:24px;font-weight:500;color:{{ pt.color }};box-shadow:{{ pt.shadow }}">{{ pt.label }}</div>
+</sc-for>
+</div>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">IST</span>
+</div>
+<sc-if value="{{ pkRelative }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:16px;padding:16px">
+<sc-for list="{{ pkGroups }}" as="g" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-default)">{{ g.label }}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ g.chips }}" as="c" hint-placeholder-count="6">
+<div onClick="{{ c.on }}" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:20px;font-weight:500;border:1px solid var(--color-border-default);background:{{ c.bg }};color:{{ c.color }}" style-hover="border-color:var(--color-border-button-default-hover)">{{ c.n }}</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Input" value="{{ pk.nStr }}" onChange="{{ pkSetN }}" hint-size="100%,40px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ pkUnitOptions }}" value="{{ pk.unit }}" onChange="{{ pkSetUnit }}" hint-size="100%,40px"></x-import>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ pkCalendar }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" type="noBorderDefault" icon-class="ui-icon-keyboard-arrow-left" onClick="{{ pkPrev }}" hint-size="32px,32px"></x-import>
+<span style="font-size:14px;line-height:24px;font-weight:500">{{ pkMonthLabel }}</span>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" type="noBorderDefault" icon-class="ui-icon-keyboard-arrow-right" onClick="{{ pkNext }}" hint-size="32px,32px"></x-import>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">
+<sc-for list="{{ pkWeekdays }}" as="wd" hint-placeholder-count="7">
+<span style="text-align:center;font-size:12px;line-height:28px;font-weight:500;color:var(--color-text-subtlest)">{{ wd }}</span>
+</sc-for>
+<sc-for list="{{ pkDays }}" as="dy" hint-placeholder-count="35">
+<div onClick="{{ dy.on }}" style="height:36px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:14px;line-height:20px;cursor:{{ dy.cursor }};background:{{ dy.bg }};color:{{ dy.color }};opacity:{{ dy.op }}">{{ dy.label }}</div>
+</sc-for>
+</div>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtle)">{{ pkCalLabel }}</span>
+</div>
+</sc-if>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:16px;border-top:1px solid var(--color-border-default)">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Cancel" type="noBorderPrimary" size="m" onClick="{{ pkCancel }}" hint-size="80px,38px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Done" type="primary" size="m" onClick="{{ pkDone }}" hint-size="80px,38px"></x-import>
+</div>
+</div>
+</sc-if>
+</div>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.type }}" value="{{ rf.type }}" onChange="{{ rSet.type }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.priority }}" value="{{ rf.priority }}" onChange="{{ rSet.priority }}" hint-size="140px,40px" style="width:140px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.state }}" value="{{ rf.state }}" onChange="{{ rSet.state }}" hint-size="130px,40px" style="width:130px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.resolution }}" value="{{ rf.resolution }}" onChange="{{ rSet.resolution }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rtOptions }}" value="{{ rf.rt }}" onChange="{{ rSet.rt }}" hint-size="200px,40px" style="width:200px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.operator }}" value="{{ rf.operator }}" onChange="{{ rSet.operator }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.org }}" value="{{ rf.org }}" onChange="{{ rSet.org }}" hint-size="200px,40px" style="width:200px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.account }}" value="{{ rf.account }}" onChange="{{ rSet.account }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rOpts.partition }}" value="{{ rf.partition }}" onChange="{{ rSet.partition }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Clear" type="noBorderDefault" onClick="{{ rClear }}" hint-size="60px,32px"></x-import>
+</div>
+<div style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ rCountLabel }}</div>
+<div style="flex:1;min-height:0;overflow:auto;border:1px solid var(--color-border-default);border-radius:4px">
+<table class="ui-table" style="border:none;min-width:2200px">
+<thead>
+<tr class="header">
+<th style="position:sticky;top:0;left:0;z-index:3;box-shadow:inset -1px 0 0 var(--color-border-default);border-top:none;min-width:260px">Incident</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;cursor:pointer;white-space:nowrap" onClick="{{ sortBy.start }}"><div style="display:flex;align-items:center;gap:4px">Start time <span class="{{ sortIcon.start }}" style="font-size:8px;line-height:1;color:{{ sortColor.start }}"></span></div></th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;cursor:pointer;white-space:nowrap" onClick="{{ sortBy.priority }}"><div style="display:flex;align-items:center;gap:4px">Priority <span class="{{ sortIcon.priority }}" style="font-size:8px;line-height:1;color:{{ sortColor.priority }}"></span></div></th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Status</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Resolution</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;cursor:pointer;white-space:nowrap" onClick="{{ sortBy.res }}"><div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">Resolution time <span class="{{ sortIcon.res }}" style="font-size:8px;line-height:1;color:{{ sortColor.res }}"></span></div></th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Operator</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Organization</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Account</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Partition</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none">Zone</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;white-space:nowrap">Last update</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;white-space:nowrap">Close time</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<tr onClick="{{ r.onOpen }}" style="height:{{ rowH }}px;cursor:pointer;background:{{ r.rowBg }}">
+<td style="position:sticky;left:0;z-index:1;background:{{ r.cellBg }};box-shadow:{{ r.cellShadow }}">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-bold)">{{ r.title }}</span>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest);white-space:nowrap">{{ r.incId }} · {{ r.policy }}</span>
+</div>
+</td>
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">{{ r.startDate }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ r.startTime }}</span></div></td>
+<td><x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ r.prioTone }}" hint-size="60px,20px">{{ r.priority }}</x-import></td>
+<td><x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ r.stateTone }}" hint-size="56px,20px">{{ r.state }}</x-import></td>
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px">{{ r.resolution }}</span><div title="Lumana verification" style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--color-text-subtlest)"><span style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:{{ r.verdictColor }}"></span><span>{{ r.verdict }} · {{ r.decision }}</span></div></div></td>
+<td style="white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:500;color:{{ r.resTimeColor }}">{{ r.resTime }}</td>
+<td style="white-space:nowrap">{{ r.operator }}</td>
+<td style="white-space:nowrap">{{ r.org }}</td>
+<td style="white-space:nowrap">{{ r.account }}</td>
+<td style="white-space:nowrap">{{ r.partition }}</td>
+<td style="white-space:nowrap">{{ r.zone }}</td>
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span>{{ r.updDate }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ r.updTime }}</span></div></td>
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span>{{ r.closeDate }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ r.closeTime }}</span></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;justify-content:center;padding:16px;position:sticky;left:0;width:fit-content;margin:0 auto">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Show 50 more" type="default" onClick="{{ showMore }}" hint-size="120px,32px"></x-import>
+</div>
+</sc-if>
+<sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+<div style="padding:48px 16px;text-align:center;color:var(--color-text-subtlest);position:sticky;left:0;width:100%">Try adjusting your search or filter.</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Dashboard" style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:24px;padding:24px 32px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+<div style="position:relative">
+<div onClick="{{ pkOpenFn.d }}" style="display:flex;align-items:center;gap:8px;height:40px;min-width:150px;padding:0 12px;border:1px solid var(--color-border-input-default);border-radius:4px;background:var(--color-background-input-default);cursor:pointer;font-size:14px;line-height:24px;white-space:nowrap;color:var(--color-text-default)" style-hover="border-color:var(--color-border-button-default-hover)">
+<span class="ui-icon-calendar" style="font-size:16px;color:var(--color-icon-default)"></span><span>{{ dateLabel.d }}</span>
+</div>
+<sc-if value="{{ pkOpen.d }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ pkCancel }}" style="position:fixed;inset:0;z-index:19"></div>
+<div style="position:absolute;top:44px;left:0;z-index:20;width:476px;max-width:calc(100vw - 120px);display:flex;flex-direction:column;background:var(--color-elevation-surface-overlay-default);border:1px solid var(--color-border-default);border-radius:4px;box-shadow:var(--shadow-md)">
+<div style="display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 16px;border-bottom:1px solid var(--color-border-default)">
+<div style="display:flex;gap:16px;height:100%">
+<sc-for list="{{ pkTabs }}" as="pt" hint-placeholder-count="2">
+<div onClick="{{ pt.on }}" style="display:flex;align-items:center;height:100%;cursor:pointer;font-size:14px;line-height:24px;font-weight:500;color:{{ pt.color }};box-shadow:{{ pt.shadow }}">{{ pt.label }}</div>
+</sc-for>
+</div>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">IST</span>
+</div>
+<sc-if value="{{ pkRelative }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:16px;padding:16px">
+<sc-for list="{{ pkGroups }}" as="g" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;line-height:20px;font-weight:500;color:var(--color-text-default)">{{ g.label }}</span>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{ g.chips }}" as="c" hint-placeholder-count="6">
+<div onClick="{{ c.on }}" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:20px;font-weight:500;border:1px solid var(--color-border-default);background:{{ c.bg }};color:{{ c.color }}" style-hover="border-color:var(--color-border-button-default-hover)">{{ c.n }}</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Input" value="{{ pk.nStr }}" onChange="{{ pkSetN }}" hint-size="100%,40px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ pkUnitOptions }}" value="{{ pk.unit }}" onChange="{{ pkSetUnit }}" hint-size="100%,40px"></x-import>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ pkCalendar }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:16px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" type="noBorderDefault" icon-class="ui-icon-keyboard-arrow-left" onClick="{{ pkPrev }}" hint-size="32px,32px"></x-import>
+<span style="font-size:14px;line-height:24px;font-weight:500">{{ pkMonthLabel }}</span>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" type="noBorderDefault" icon-class="ui-icon-keyboard-arrow-right" onClick="{{ pkNext }}" hint-size="32px,32px"></x-import>
+</div>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">
+<sc-for list="{{ pkWeekdays }}" as="wd" hint-placeholder-count="7">
+<span style="text-align:center;font-size:12px;line-height:28px;font-weight:500;color:var(--color-text-subtlest)">{{ wd }}</span>
+</sc-for>
+<sc-for list="{{ pkDays }}" as="dy" hint-placeholder-count="35">
+<div onClick="{{ dy.on }}" style="height:36px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:14px;line-height:20px;cursor:{{ dy.cursor }};background:{{ dy.bg }};color:{{ dy.color }};opacity:{{ dy.op }}">{{ dy.label }}</div>
+</sc-for>
+</div>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtle)">{{ pkCalLabel }}</span>
+</div>
+</sc-if>
+<div style="display:flex;justify-content:flex-end;gap:8px;padding:16px;border-top:1px solid var(--color-border-default)">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Cancel" type="noBorderPrimary" size="m" onClick="{{ pkCancel }}" hint-size="80px,38px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Done" type="primary" size="m" onClick="{{ pkDone }}" hint-size="80px,38px"></x-import>
+</div>
+</div>
+</sc-if>
+</div>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.type }}" value="{{ d.type }}" onChange="{{ dSet.type }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.priority }}" value="{{ d.priority }}" onChange="{{ dSet.priority }}" hint-size="140px,40px" style="width:140px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.state }}" value="{{ d.state }}" onChange="{{ dSet.state }}" hint-size="130px,40px" style="width:130px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.resolution }}" value="{{ d.resolution }}" onChange="{{ dSet.resolution }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ rtOptions }}" value="{{ d.rt }}" onChange="{{ dSet.rt }}" hint-size="200px,40px" style="width:200px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.operator }}" value="{{ d.operator }}" onChange="{{ dSet.operator }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.org }}" value="{{ d.org }}" onChange="{{ dSet.org }}" hint-size="200px,40px" style="width:200px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.account }}" value="{{ d.account }}" onChange="{{ dSet.account }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Select" options="{{ dOpts.partition }}" value="{{ d.partition }}" onChange="{{ dSet.partition }}" hint-size="170px,40px" style="width:170px"></x-import>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Button" text="Clear" type="noBorderDefault" onClick="{{ dClear }}" hint-size="60px,32px"></x-import>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;line-height:24px;font-weight:500">Incidents</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+<sc-for list="{{ incKpis }}" as="k" hint-placeholder-count="5">
+<div style="border:1px solid var(--color-border-default);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:4px">
+<span style="font-size:14px;line-height:20px;color:var(--color-text-subtle)">{{ k.label }}</span>
+<span style="font-size:32px;line-height:40px;font-weight:500;color:var(--color-text-bold)">{{ k.value }}</span>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ k.sub }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="border:1px solid var(--color-border-default);border-radius:4px;padding:16px 24px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;line-height:24px;font-weight:500">What stands out</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<sc-for list="{{ insights }}" as="t" hint-placeholder-count="6">
+<div style="display:flex;gap:12px;font-size:14px;line-height:24px;color:var(--color-text-subtle)">
+<span style="width:4px;height:4px;margin-top:10px;flex-shrink:0;border-radius:50%;background:var(--color-text-subtlest)"></span>
+<span style="text-wrap:pretty">{{ t.pre }}<strong style="font-weight:500;color:var(--color-text-bold)">{{ t.strong }}</strong>{{ t.post }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="border:1px solid var(--color-border-default);border-radius:4px;padding:16px 24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:16px;line-height:24px;font-weight:500">{{ resChartTitle }}</span>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ chartSub }}</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<sc-for list="{{ resLegend }}" as="l" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--color-text-subtle)"><span style="width:8px;height:8px;border-radius:2px;background:{{ l.color }}"></span>{{ l.label }}</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:flex-end;gap:4px;height:240px;border-bottom:1px solid var(--color-border-default)">
+<sc-for list="{{ resBuckets }}" as="b" hint-placeholder-count="7">
+<div title="{{ b.tip }}" style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px">
+<span style="font-size:10px;line-height:16px;color:var(--color-text-subtlest)">{{ b.top }}</span>
+<div style="width:100%;max-width:64px;display:flex;flex-direction:column-reverse;border-radius:2px 2px 0 0;overflow:hidden">
+<sc-for list="{{ b.segs }}" as="sg" hint-placeholder-count="2">
+<div style="height:{{ sg.h }}px;background:{{ sg.color }}"></div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:4px">
+<sc-for list="{{ resBuckets }}" as="b" hint-placeholder-count="7">
+<span style="flex:1;min-width:0;font-size:10px;line-height:16px;color:var(--color-text-subtlest);text-align:center;white-space:nowrap">{{ b.label }}</span>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;line-height:24px;font-weight:500">Breakdown</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="5">
+<div style="border:1px solid var(--color-border-default);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;line-height:20px;font-weight:500;color:var(--color-text-subtle);margin-bottom:4px">{{ t.title }}</span>
+<sc-for list="{{ t.items }}" as="it" hint-placeholder-count="4">
+<div title="{{ it.label }}" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 32px 36px;align-items:center;gap:8px;font-size:12px;line-height:20px">
+<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-default)">{{ it.label }}</span>
+<div style="height:8px;border-radius:2px;background:var(--color-background-neutral-subtle)"><div style="height:8px;border-radius:2px;width:{{ it.w }}%;background:var(--color-primary-500)"></div></div>
+<span style="text-align:right;font-variant-numeric:tabular-nums">{{ it.n }}</span>
+<span style="text-align:right;color:var(--color-text-subtlest);font-variant-numeric:tabular-nums">{{ it.pct }}</span>
+</div>
+</sc-for>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ t.more }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:8px">
+<sc-for list="{{ tilesLoc }}" as="t" hint-placeholder-count="3">
+<div style="border:1px solid var(--color-border-default);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:6px">
+<span style="font-size:12px;line-height:20px;font-weight:500;color:var(--color-text-subtle);margin-bottom:4px">{{ t.title }}</span>
+<sc-for list="{{ t.items }}" as="it" hint-placeholder-count="4">
+<div title="{{ it.label }}" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 32px 36px;align-items:center;gap:8px;font-size:12px;line-height:20px">
+<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--color-text-default)">{{ it.label }}</span>
+<div style="height:8px;border-radius:2px;background:var(--color-background-neutral-subtle)"><div style="height:8px;border-radius:2px;width:{{ it.w }}%;background:var(--color-primary-500)"></div></div>
+<span style="text-align:right;font-variant-numeric:tabular-nums">{{ it.n }}</span>
+<span style="text-align:right;color:var(--color-text-subtlest);font-variant-numeric:tabular-nums">{{ it.pct }}</span>
+</div>
+</sc-for>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ t.more }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:16px;line-height:24px;font-weight:500">Incident types and alerts</span>
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">An incident with several alert names is counted under each</span>
+</div>
+<div style="overflow-x:auto;border:1px solid var(--color-border-default);border-radius:4px">
+<table class="ui-table td-40" style="border:none">
+<thead><tr class="header"><th style="border-top:none">Incident type</th><th style="border-top:none">Alert name</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Median resolution</th></tr></thead>
+<tbody>
+<sc-for list="{{ typeRows }}" as="o" hint-placeholder-count="4">
+<tr><td style="white-space:nowrap;font-weight:500">{{ o.type }}</td><td style="white-space:nowrap">{{ o.alert }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.medRes }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;line-height:24px;font-weight:500">By operator</div>
+<div style="overflow-x:auto;border:1px solid var(--color-border-default);border-radius:4px">
+<table class="ui-table td-40" style="border:none">
+<thead><tr class="header"><th style="border-top:none">Operator</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Median resolution</th><th style="border-top:none;text-align:right">Average resolution</th><th style="border-top:none;text-align:right">Verification decisions</th><th style="border-top:none;text-align:right">Median time to decision</th><th style="border-top:none">Most common resolution</th></tr></thead>
+<tbody>
+<sc-for list="{{ opRows }}" as="o" hint-placeholder-count="4">
+<tr><td style="white-space:nowrap">{{ o.name }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.medRes }}</td><td style="text-align:right">{{ o.avgRes }}</td><td style="text-align:right">{{ o.dec }}</td><td style="text-align:right">{{ o.medDec }}</td><td style="white-space:nowrap">{{ o.common }}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="font-size:16px;line-height:24px;font-weight:500">Slowest to resolve</div>
+<div style="overflow-x:auto;border:1px solid var(--color-border-default);border-radius:4px">
+<table class="ui-table" style="border:none">
+<thead><tr class="header"><th style="border-top:none">Incident</th><th style="border-top:none">Start time</th><th style="border-top:none">Priority</th><th style="border-top:none">Alerts</th><th style="border-top:none">Zone</th><th style="border-top:none">Account</th><th style="border-top:none">Resolution</th><th style="border-top:none">Operator</th><th style="border-top:none;text-align:right">Resolution time</th></tr></thead>
+<tbody>
+<sc-for list="{{ slowRows }}" as="r" hint-placeholder-count="6">
+<tr onClick="{{ r.onOpen }}" style="height:56px;cursor:pointer;background:{{ r.rowBg }}">
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span style="font-weight:500;line-height:20px">{{ r.title }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ r.incId }}</span></div></td>
+<td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span style="line-height:20px">{{ r.startDate }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ r.startTime }}</span></div></td>
+<td><x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ r.prioTone }}" hint-size="60px,20px">{{ r.priority }}</x-import></td>
+<td>{{ r.alertsText }}</td>
+<td style="white-space:nowrap">{{ r.zone }}</td>
+<td style="white-space:nowrap">{{ r.account }}</td>
+<td style="white-space:nowrap">{{ r.resolution }}</td>
+<td style="white-space:nowrap">{{ r.operator }}</td>
+<td style="text-align:right;white-space:nowrap;font-weight:500">{{ r.resTime }}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Drawer" title="{{ sel.drawerTitle }}" tabs="{{ drawerTabs }}" active-tab="{{ tab }}" onTabChange="{{ setTab }}" width="{{ drawerW }}" onClose="{{ closeSel }}" footer="{{ drawerFooter }}" hint-size="0px,0px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px">
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ sel.kindTone }}" hint-size="100px,20px">{{ sel.kind }}</x-import>
+<span style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:20px;color:{{ sel.statusColor }}"><span style="width:6px;height:6px;border-radius:50%;background:{{ sel.statusColor }}"></span>{{ sel.statusText }}</span>
+<x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="info" hint-size="100px,20px">{{ sel.verdictBadge }}</x-import>
+</div>
+<span style="display:flex;align-items:center;gap:6px;font-size:14px;line-height:20px;color:var(--color-text-default)"><span class="ui-icon-user" style="font-size:16px;color:var(--color-icon-default)"></span>{{ sel.operator }}</span>
+</div>
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:16px;font-size:12px;line-height:20px">
+<span style="display:flex;align-items:center;gap:4px;color:var(--color-text-default)"><span class="ui-icon-notifications" style="font-size:14px;color:var(--color-icon-default)"></span>{{ sel.mainAlert }}</span>
+<span style="display:flex;align-items:center;gap:4px;color:var(--color-text-primary-default)"><span class="ui-icon-location" style="font-size:14px"></span>{{ sel.org }}<span class="ui-icon-expand-arrow" style="font-size:10px;transform:rotate(-90deg);margin:0 4px"></span>{{ sel.account }}</span>
+<span style="display:flex;align-items:center;gap:4px;color:var(--color-text-primary-default)"><span class="ui-icon-camera" style="font-size:14px"></span>{{ sel.zone }}</span>
+<span style="display:flex;align-items:center;gap:4px;color:var(--color-text-default)"><span class="ui-icon-map-view" style="font-size:14px;color:var(--color-icon-default)"></span>{{ sel.partition }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:4px;background:var(--color-background-accent-primary-subtle);color:var(--color-text-bold);font-size:14px;line-height:24px">
+<span class="ui-icon-arrow" style="font-size:12px"></span><span>{{ sel.question }}</span>
+</div>
+</div>
+<sc-if value="{{ isTab.overview }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:flex-end;gap:4px">
+<sc-for list="{{ viewChips }}" as="vc" hint-placeholder-count="3">
+<div onClick="{{ vc.on }}" style="display:flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:12px;cursor:pointer;font-size:12px;line-height:20px;border:1px solid var(--color-border-selected-default);background:{{ vc.bg }};color:{{ vc.color }}"><span class="ui-icon-checkmark" style="font-size:10px;opacity:{{ vc.check }}"></span>{{ vc.label }}</div>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px">
+<div style="display:flex"><sc-if value="{{ views.playback }}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;flex:1;min-height:360px;background:#000;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+<span class="ui-icon-camera" style="font-size:30px;color:rgba(255,255,255,.5)"></span>
+<span style="position:absolute;top:8px;left:8px;padding:0 8px;border-radius:4px;background:#fff;color:#101828;font-size:10px;line-height:20px;font-weight:500;letter-spacing:.02em">PLAYBACK</span>
+<span style="position:absolute;top:8px;right:12px;font-size:12px;line-height:20px;color:rgba(255,255,255,.85)">{{ sel.stamp }}</span>
+<div style="position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:6px;padding:8px 12px 12px;background:rgba(16,24,40,.7);backdrop-filter:blur(6px)">
+<div style="display:flex;align-items:center;justify-content:space-between;color:rgba(255,255,255,.7);font-size:12px;line-height:20px">
+<div style="display:flex;align-items:center;gap:12px"><span class="ui-icon-pause" style="font-size:16px"></span><span>0:03 / 0:32</span></div>
+<div style="display:flex;align-items:center;gap:16px"><span class="ui-icon-mute" style="font-size:16px"></span><span class="ui-icon-fullscreen" style="font-size:16px"></span><span class="ui-icon-more" style="font-size:16px"></span></div>
+</div>
+<div style="height:3px;border-radius:2px;background:rgba(255,255,255,.25)"><div style="width:10%;height:3px;border-radius:2px;background:#fff"></div></div>
+</div>
+</div>
+</sc-if></div>
+<div style="display:flex;flex-direction:column;gap:12px"><sc-if value="{{ views.object }}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;flex:1;min-height:170px;background:#000;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+<span class="ui-icon-camera" style="font-size:30px;color:rgba(255,255,255,.5)"></span>
+<span style="position:absolute;top:8px;left:8px;padding:0 8px;border-radius:4px;background:#fff;color:#101828;font-size:10px;line-height:20px;font-weight:500;letter-spacing:.02em">OBJECT</span>
+<span style="position:absolute;top:8px;right:12px;font-size:12px;line-height:20px;color:rgba(255,255,255,.85)">{{ sel.stamp }}</span>
+<span style="position:absolute;left:12px;bottom:8px;font-size:12px;line-height:20px;color:#fff">{{ sel.zone }}</span>
+</div>
+</sc-if>
+<sc-if value="{{ views.live }}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;flex:1;min-height:170px;background:#000;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center">
+<span class="ui-icon-camera" style="font-size:30px;color:rgba(255,255,255,.5)"></span>
+<span style="position:absolute;top:8px;left:8px;padding:0 8px;border-radius:4px;background:#fff;color:#101828;font-size:10px;line-height:20px;font-weight:500;letter-spacing:.02em">LIVE</span>
+<span style="position:absolute;top:8px;right:12px;font-size:12px;line-height:20px;color:rgba(255,255,255,.85)">{{ sel.stamp }}</span>
+<span style="position:absolute;left:12px;bottom:8px;font-size:12px;line-height:20px;color:#fff">{{ sel.zone }}</span>
+</div>
+</sc-if></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isTab.log }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column">
+<sc-for list="{{ sel.log }}" as="lg" hint-placeholder-count="5">
+<div style="display:grid;grid-template-columns:90px 16px minmax(0,1fr);gap:12px;min-height:48px">
+<span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest);text-align:right">{{ lg.time }}</span>
+<div style="display:flex;flex-direction:column;align-items:center"><span style="width:8px;height:8px;margin-top:6px;border-radius:50%;background:{{ lg.dot }}"></span><span style="flex:1;width:1px;background:var(--color-border-default)"></span></div>
+<div style="display:flex;flex-direction:column;padding-bottom:12px"><span style="font-size:14px;line-height:20px">{{ lg.text }}</span><span style="font-size:12px;line-height:20px;color:var(--color-text-subtlest)">{{ lg.who }}</span></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-import>
+</sc-if>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1600,&quot;height&quot;:900},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;tsType&quot;:&quot;'dark'|'light'&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Reports&quot;,&quot;Dashboard&quot;],&quot;default&quot;:&quot;Reports&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Standard&quot;,&quot;Compact&quot;],&quot;default&quot;:&quot;Standard&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const NOW = new Date(2026, 10, 4, 12, 10).getTime();
+const HR = 3600e3;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const UNITS = { Minutes: 1 / 60, Hours: 1, Days: 24, Weeks: 168 };
+const UNIT1 = { Minutes: 'Minute', Hours: 'Hour', Days: 'Day', Weeks: 'Week' };
+const rangeOf = f => f.from ? [f.from, f.to] : [NOW - f.n * UNITS[f.unit] * HR, NOW];
+const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const dateLabelOf = f => f.from ? MON[new Date(f.from).getMonth()] + ' ' + new Date(f.from).getDate() + ' \u2013 ' + MON[new Date(f.to - 1).getMonth()] + ' ' + new Date(f.to - 1).getDate() : 'Last ' + f.n + ' ' + (f.n === 1 ? UNIT1[f.unit] : f.unit);
+const VERDICTS = [
+  { key: 'Verified incident', color: 'var(--color-primary-500)' },
+  { key: 'No incident', color: 'var(--color-pink-500)' },
+  { key: 'Unclear', color: 'var(--color-teal-500)' },
+  { key: 'Timed out', color: 'var(--color-amber-500)' },
+];
+const VCOLOR = Object.fromEntries(VERDICTS.map(v => [v.key, v.color]));
+const PRIO_RANK = { Critical: 3, High: 2, Medium: 1 };
+const PRIO_TONE = { Critical: 'alert', High: 'warning', Medium: 'info' };
+const O1 = 'EYES OVER BROOKLYN SHOMRIM', O2 = 'FOURTH STREET INDUSTRIAL PARK';
+const ACCOUNTS = [
+  { name: 'Eyes over Brooklyn', org: O1, w: 0.42, parts: { 'Ave J corridor': ['Ave J x East 19', 'Ave J x East 14', 'LPR Ave J x East 14', 'Ave J x Nostrand Ave'], 'Coney Island Ave': ['Coney X Ave L (Veretsky)', '1441 Coney K-J', 'Church & 36th LPR', 'LPR Ave P x East 7-8'] } },
+  { name: 'Flatbush watch', org: O1, w: 0.18, parts: { 'Flatbush north': ['Flatbush x Ave H', 'Flatbush x Ave K', 'Nostrand Ave x Ave M'] } },
+  { name: 'Fourth Street Park', org: O2, w: 0.40, parts: { 'Main gate': ['Camera 4', '192.168.66.114', '192.168.66.116'], 'Warehouse yard': ['192.168.1.210', '192.168.1.207', 'Loading dock 2'] } },
+];
+const EVENTS = [
+  { title: 'Duress', type: 'Panic Alarms', policy: '121 Panic Alarms', alerts: ['Brandished weapon is detected', 'Threat is detected'], w: 0.42 },
+  { title: 'Panic (Audible)', type: 'Panic Alarms', policy: '120 Panic Alarms – Audible', alerts: ['Threat is detected', 'Brandished weapon is detected'], w: 0.24 },
+  { title: 'Intrusion', type: 'Burglary', policy: '130 Burglary', alerts: ['Line crossing is detected', 'Person detected after hours'], w: 0.2 },
+  { title: 'Loitering', type: 'Suspicious activity', policy: '150 Suspicious activity', alerts: ['Loitering is detected'], w: 0.14 },
+];
+const OPERATORS = [['Emmanuil Himic', 0.72], ['Asaf Dan', 0.1], ['Sagi Ben Moshe', 0.1], ['Ilan Ofek', 0.08]];
+const CONT = 'Event continued', ENDED = 'Event ended';
+const RESOLUTIONS = [['AI False Positive', ENDED, 0.48], ['False alarm', ENDED, 0.24], ['Duplicate / Suppressed', ENDED, 0.1], ['Police dispatched', CONT, 0.18]];
+const RES_TYPE = Object.fromEntries(RESOLUTIONS.map(r => [r[0], r[1]]));
+const RT = [
+  { value: 'all', label: 'Any resolution time', test: () => true },
+  { value: 'le20', label: '20 s or less', test: s => s <= 20 },
+  { value: 'le50', label: '50 s or less', test: s => s <= 50 },
+  { value: 'gt50', label: 'More than 50 s', test: s => s > 50 },
+  { value: 'gt120', label: 'More than 2 min', test: s => s > 120 },
+  { value: 'gt600', label: 'More than 10 min', test: s => s > 600 },
+];
+const RT_BUCKETS = [['20 s or less', s => s <= 20], ['21–50 s', s => s > 20 && s <= 50], ['51 s – 2 min', s => s > 50 && s <= 120], ['2–10 min', s => s > 120 && s <= 600], ['More than 10 min', s => s > 600]];
+
+let seed = 11;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const pickW = (arr, w) => { const tot = arr.reduce((a, x) => a + w(x), 0); let r = rnd() * tot; for (const x of arr) { r -= w(x); if (r <= 0) return x; } return arr[arr.length - 1]; };
+const pick = arr => arr[Math.floor(rnd() * arr.length)];
+
+function generate() {
+  const out = [];
+  for (let i = 0; i < 360; i++) {
+    const r = rnd();
+    const age = r < 0.45 ? rnd() * 30 : r < 0.85 ? rnd() * 168 : rnd() * 720;
+    const start = NOW - age * HR;
+    const acc = pickW(ACCOUNTS, a => a.w);
+    const partition = pick(Object.keys(acc.parts));
+    const zone = pick(acc.parts[partition]);
+    const ev = pickW(EVENTS, e => e.w);
+    const rn = rnd();
+    const nAlerts = rn < 0.7 ? 1 : rn < 0.9 ? 2 : 3 + Math.floor(rnd() * 6);
+    const main = rnd() < 0.65 ? ev.alerts[0] : ev.alerts[ev.alerts.length - 1];
+    const counts = {};
+    if (nAlerts > 1 && ev.alerts.length > 1 && rnd() < 0.35) { const a = Math.ceil(nAlerts / 2); counts[main] = a; counts[ev.alerts.find(x => x !== main)] = nAlerts - a; }
+    else counts[main] = nAlerts;
+    const priority = ev.type === 'Panic Alarms' ? 'Critical' : ev.type === 'Burglary' ? (rnd() < 0.7 ? 'High' : 'Critical') : 'Medium';
+    const open = (age < 0.4 && rnd() < 0.7) || rnd() < 0.02;
+    const sent = rnd() < 0.82;
+    const vw = acc.org === O2 ? [0.72, 0.06, 0.16, 0.06] : [0.1, 0.05, 0.8, 0.05];
+    const verdict = sent ? pickW(VERDICTS, v => vw[VERDICTS.indexOf(v)]).key : null;
+    const decSec = !sent ? null : verdict === 'Timed out' ? 60 : Math.round(3 + Math.exp(rnd() ** 2 * 5.5));
+    let resolution = null, resSec = null;
+    if (!open) {
+      resolution = pickW(RESOLUTIONS, x => x[2])[0];
+      if (verdict === 'Verified incident' && rnd() < 0.45) resolution = pick(RESOLUTIONS.filter(x => x[1] === CONT))[0];
+      resSec = Math.round(5 + Math.exp(rnd() ** 2 * 8.6));
+      if (RES_TYPE[resolution] === CONT) resSec = Math.round(resSec * (2 + rnd() * 3));
+    }
+    out.push({
+      title: ev.title, type: ev.type, policy: ev.policy, alerts: counts, alertNames: Object.keys(counts), alertCount: nAlerts,
+      priority, open, resolution, resType: resolution ? RES_TYPE[resolution] : null, resSec, start,
+      update: open ? start + rnd() * age * HR * 0.5 : start + resSec * 1000, close: open ? null : start + resSec * 1000,
+      zone, partition, account: acc.name, org: acc.org, operator: pickW(OPERATORS, o => o[1])[0],
+      images: rnd() < 0.8 ? 1 : 2 + Math.floor(rnd() * 2), sent, verdict, decSec,
+    });
+  }
+  out.sort((a, b) => b.start - a.start);
+  out.forEach((x, i) => { x.num = String(1118605 - i * 4 - (i % 3)); });
+  return out;
+}
+const DATA = generate();
+
+const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const pctl = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]; };
+const fmtDur = s => { if (s == null) return '—'; s = Math.round(s); if (s < 60) return s + 's'; if (s < 3600) return Math.floor(s / 60) + 'm ' + (s % 60) + 's'; return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm'; };
+const fmtDate = t => { const d = new Date(t); return MON[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); };
+const fmtTime = t => { const d = new Date(t); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + ap; };
+const pct = (n, d) => d ? Math.round(n / d * 100) + '%' : '0%';
+const uniq = a => [...new Set(a)];
+const opts = (allLabel, vals) => [{ value: 'all', label: allLabel }, ...vals.map(v => ({ value: v, label: v }))];
+const countBy = (list, fn) => { const m = new Map(); list.forEach(x => { const ks = [].concat(fn(x)); ks.forEach(k => { if (k != null) m.set(k, (m.get(k) || 0) + 1); }); }); return m; };
+const mode = (list, fn) => { const m = countBy(list, fn); let best = null; m.forEach((n, k) => { if (!best || n > best[1]) best = [k, n]; }); return best; };
+
+const R_DEF = { q: '', n: 1, unit: 'Weeks', from: null, to: null, org: 'all', account: 'all', partition: 'all', type: 'all', alert: 'all', priority: 'all', resolution: 'all', resType: 'all', rt: 'all', state: 'all', operator: 'all' };
+const D_DEF = { n: 1, unit: 'Weeks', from: null, to: null, type: 'all', priority: 'all', state: 'all', resolution: 'all', rt: 'all', operator: 'all', org: 'all', account: 'all', partition: 'all' };
+
+function match(i, f) {
+  const [lo, hi] = rangeOf(f); if (i.start < lo || i.start >= hi) return false;
+  const eq = (k, v) => f[k] === undefined || f[k] === 'all' || f[k] === v;
+  if (!eq('org', i.org) || !eq('account', i.account) || !eq('partition', i.partition) || !eq('type', i.type) || !eq('priority', i.priority) || !eq('resolution', i.resolution) || !eq('resType', i.resType) || !eq('operator', i.operator)) return false;
+  if (f.state && f.state !== 'all' && f.state !== (i.open ? 'Open' : 'Closed')) return false;
+  if (f.alert && f.alert !== 'all' && !i.alertNames.includes(f.alert)) return false;
+  if (f.outcome && f.outcome !== 'all' && f.outcome !== (i.verdict || 'Not sent')) return false;
+  if (f.rt && f.rt !== 'all') { if (i.open) return false; if (!RT.find(x => x.value === f.rt).test(i.resSec)) return false; }
+  if (f.q) { const q = f.q.toLowerCase(); if (![i.num, i.title, i.zone, i.operator, i.account, i.partition, i.resolution || '', ...i.alertNames].some(s => s.toLowerCase().includes(q))) return false; }
+  return true;
+}
+
+function filterOpts(f) {
+  const accs = ACCOUNTS.filter(a => f.org === 'all' || a.org === f.org);
+  const parts = accs.filter(a => f.account === 'all' || a.name === f.account).flatMap(a => Object.keys(a.parts));
+  return {
+    org: opts('All organizations', [O1, O2]),
+    account: opts('All accounts', accs.map(a => a.name)),
+    partition: opts('All partitions', parts),
+    type: opts('All incident types', uniq(EVENTS.map(e => e.type))),
+    alert: opts('All alert names', uniq(EVENTS.flatMap(e => e.alerts))),
+    priority: opts('All priorities', ['Critical', 'High', 'Medium']),
+    resolution: opts('All resolutions', RESOLUTIONS.map(r => r[0])),
+    resType: opts('All resolution types', [ENDED, CONT]),
+    state: opts('All statuses', ['Open', 'Closed']),
+    operator: opts('All operators', OPERATORS.map(o => o[0])),
+    outcome: opts('All outcomes', [...VERDICTS.map(v => v.key), 'Not sent']),
+  };
+}
+
+function incRow(i) {
+  const alertsText = Object.entries(i.alerts).map(([k, n]) => n > 1 ? k + ' ×' + n : k).join(', ');
+  return {
+    key: i.num, title: i.title, incId: 'INC-' + i.num, policy: i.policy, startDate: fmtDate(i.start), startTime: fmtTime(i.start),
+    priority: i.priority, prioTone: PRIO_TONE[i.priority], state: i.open ? 'Open' : 'Closed', stateTone: i.open ? 'warning' : 'success',
+    resolution: i.resolution || '—', resType: i.resType || '', hasResType: !!i.resType, resTypeTone: i.resType === CONT ? 'warning' : 'neutral',
+    resTime: i.open ? '—' : fmtDur(i.resSec), resTimeColor: !i.open && i.resSec > 50 ? 'var(--color-text-alert-default)' : 'var(--color-text-default)',
+    verdict: i.verdict || 'Not sent to', verdictColor: i.verdict ? VCOLOR[i.verdict] : 'var(--color-border-default)', decision: i.verdict ? (i.verdict === 'Timed out' ? 'no answer in 60s' : fmtDur(i.decSec)) : 'Lumana verification',
+    alertsText, alertCountLabel: i.alertCount + (i.alertCount > 1 ? ' alerts' : ' alert'),
+    zone: i.zone, partition: i.partition, account: i.account, org: i.org, operator: i.operator,
+    updDate: fmtDate(i.update), updTime: fmtTime(i.update), closeDate: i.close ? fmtDate(i.close) : '—', closeTime: i.close ? fmtTime(i.close) : '',
+    imgCount: i.images > 1 ? '(' + i.images + ')' : '',
+  };
+}
+
+const CONTACTS = { 'Eyes over Brooklyn': [['Dispatch desk', 'Primary', '(718) 555-0142', 'Call first for verified threats'], ['Yossi Klein', 'Coordinator', '(718) 555-0187', 'After hours'], ['NYPD 61st Precinct', 'Police', '(718) 555-0110', 'Non-emergency line']], 'Flatbush watch': [['Patrol desk', 'Primary', '(718) 555-0163', 'Call first for verified threats'], ['NYPD 70th Precinct', 'Police', '(718) 555-0121', 'Non-emergency line']], 'Fourth Street Park': [['Site security', 'Primary', '(212) 555-0199', '24/7'], ['Dana Ross', 'Facility manager', '(212) 555-0134', 'Business hours']] };
+const SOP = {
+  'Panic Alarms': ['Review the alert snapshot and playback for a weapon or threat.', 'Open the live view of the zone and nearby cameras.', 'If a threat is confirmed, call the police and the account primary contact.', 'Record the resolution and close the incident.'],
+  'Burglary': ['Review the line crossing on playback.', 'Check live view for people still on site.', 'If someone is on site after hours, call site security.', 'Record the resolution and close the incident.'],
+  'Suspicious activity': ['Review how long the person stayed in the zone.', 'Check live view and nearby cameras.', 'Escalate to the account contact if the activity continues.', 'Record the resolution and close the incident.'],
+};
+function detail(i) {
+  const base = incRow(i);
+  const t = ms => fmtTime(ms);
+  const alertList = []; let k = 0;
+  Object.entries(i.alerts).forEach(([name, n]) => { for (let j = 0; j < n; j++) { const at = i.start + (k++) * 7000; alertList.push({ name, time: fmtDate(at) + ', ' + t(at), ack: i.open && k === 1 ? 'Unacknowledged' : 'Acknowledged by ' + i.operator }); } });
+  const log = [{ time: t(i.start), text: 'Incident opened from ' + i.policy, who: 'System', dot: 'var(--color-text-alert-default)' }];
+  if (i.sent) { log.push({ time: t(i.start + 2000), text: 'Sent to Lumana verification', who: 'System', dot: 'var(--color-text-subtlest)' }); log.push({ time: t(i.start + 2000 + (i.decSec || 60) * 1000), text: 'Verification result: ' + i.verdict, who: i.verdict === 'Timed out' ? 'No answer in 60s' : i.operator, dot: VCOLOR[i.verdict] }); }
+  log.push({ time: t(i.start + 4000), text: 'Acknowledged', who: i.operator, dot: 'var(--color-primary-500)' });
+  if (!i.open) log.push({ time: t(i.close), text: 'Resolved as ' + i.resolution + (i.resType === CONT ? ' (event continued)' : ''), who: i.operator + ' · ' + fmtDur(i.resSec) + ' after start', dot: 'var(--color-text-success-default)' });
+  const acc = ACCOUNTS.find(a => a.name === i.account);
+  const fields = [
+    { label: 'Resolution', value: base.resolution, sub: i.resType || 'Not resolved yet', color: 'var(--color-text-default)' },
+    { label: 'Resolution time', value: base.resTime, sub: i.open ? 'Still open' : (i.resSec > 50 ? 'More than 50 s' : '50 s or less'), color: base.resTimeColor },
+    { label: 'Lumana verification', value: base.verdict === 'Not sent to' ? 'Not sent' : base.verdict, sub: i.verdict ? (i.verdict === 'Timed out' ? 'No answer in 60s' : 'Decided in ' + fmtDur(i.decSec)) : 'Not sent to agents', color: 'var(--color-text-default)' },
+    { label: 'Alerts', value: String(i.alertCount), sub: i.alertNames.length + (i.alertNames.length > 1 ? ' alert names' : ' alert name'), color: 'var(--color-text-default)' },
+    { label: 'Close time', value: i.close ? t(i.close) : '\u2014', sub: i.close ? fmtDate(i.close) : '', color: 'var(--color-text-default)' },
+  ];
+  const d = new Date(i.start);
+  const stamp = String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2) + ' ' + fmtTime(i.start).replace(' ', ':' + String(d.getSeconds()).padStart(2, '0') + ' ');
+  const Q = { 'Panic Alarms': 'Is there a threat?', 'Burglary': 'Is there a person on site?', 'Suspicious activity': 'Is someone loitering?' };
+  return { ...base, title: i.title, drawerTitle: 'Alert details \u00b7 ' + i.title + ' alert for ' + i.account + ' \u00b7 ' + stamp + ' GMT-5',
+    kind: i.sent ? 'Alert verification' : i.priority, kindTone: 'alert', statusText: i.open ? 'In progress' : 'Completed', statusColor: i.open ? 'var(--color-text-accent-orange)' : 'var(--color-text-success-default)',
+    verdictBadge: i.verdict || 'Not sent', mainAlert: i.alertNames[0], question: Q[i.type], stamp, footerText: i.verdict || (i.resolution || 'Open'),
+    alertList, alertCount: alertList.length, log, fields,
+    cameras: acc.parts[i.partition].map(z => ({ name: z, sub: z === i.zone ? 'Incident zone' : i.partition })),
+    contacts: (CONTACTS[i.account] || []).map(c => ({ name: c[0], role: c[1], phone: c[2], note: c[3] })),
+    sop: (SOP[i.type] || []).map((s, j) => ({ n: j + 1, text: s })) };
+}
+
+class Component extends DCLogic {
+  state = { page: null, sel: null, tab: 0, pk: null, r: { ...R_DEF }, d: { ...D_DEF }, sort: { key: 'start', dir: 'desc' }, limit: 50 };
+
+  setters(scr) {
+    const keys = Object.keys(scr === 'r' ? R_DEF : D_DEF);
+    const o = {};
+    keys.forEach(k => { o[k] = v => this.setState(s => { const f = { ...s[scr], [k]: v }; if (k === 'org') { f.account = 'all'; f.partition = 'all'; } if (k === 'account') f.partition = 'all'; return { [scr]: f, limit: 50 }; }); });
+    return o;
+  }
+
+  dashboard(f) {
+    const L = DATA.filter(i => match(i, f));
+    const n = L.length, closed = L.filter(i => !i.open), res = closed.map(i => i.resSec);
+    const alerts = L.reduce((a, i) => a + i.alertCount, 0);
+    const cont = closed.filter(i => i.resType === CONT).length;
+    const over50 = closed.filter(i => i.resSec > 50).length;
+    const med = median(res), p90 = pctl(res, 0.9);
+    const incKpis = [
+      { label: 'Incidents', value: n, sub: 'in selected period' },
+      { label: 'Closed', value: closed.length, sub: pct(closed.length, n) + ' of incidents' },
+      { label: 'Alerts', value: alerts, sub: (n ? (alerts / n).toFixed(1) : 0) + ' per incident' },
+      { label: 'Median resolution time', value: fmtDur(med), sub: 'from start to close' },
+      { label: 'p90 resolution time', value: fmtDur(p90), sub: over50 + ' took more than 50 s' },
+    ];
+    const sent = L.filter(i => i.sent);
+    const verKpis = [{ label: 'Sent to agents', value: sent.length, sub: 'alerts', color: 'transparent' },
+      ...VERDICTS.map(v => { const c = sent.filter(i => i.verdict === v.key).length; return { label: v.key, value: c, sub: pct(c, sent.length) + ' of sent', color: v.color }; }),
+      { label: 'Median time to decision', value: fmtDur(median(sent.filter(i => i.verdict !== 'Timed out').map(i => i.decSec))), sub: 'from request to decision', color: 'transparent' }];
+
+    const [lo, hi] = rangeOf(f), span = (hi - lo) / HR, hourly = span <= 24;
+    const buckets = [];
+    if (hourly) { const nb = Math.max(1, Math.ceil(span)); const end = Math.floor((hi - 1) / HR) * HR; const step = Math.ceil(nb / 8); for (let k = nb - 1; k >= 0; k--) { const s = end - k * HR; const hr = new Date(s).getHours(); buckets.push({ s, e: s + HR, label: (nb - 1 - k) % step === 0 ? hr + ':00' : '', name: fmtDate(s) + ', ' + fmtTime(s) }); } }
+    else { const last = dayStart(hi - 1), days = Math.round((last - dayStart(lo)) / (24 * HR)) + 1; const step = Math.ceil(days / 10); for (let k = days - 1; k >= 0; k--) { const s = last - k * 24 * HR; const d = new Date(s); buckets.push({ s, e: s + 24 * HR, label: (days - 1 - k) % step === 0 ? MON[d.getMonth()] + ' ' + d.getDate() : '', name: MON[d.getMonth()] + ' ' + d.getDate() }); } }
+    const inB = (b, i) => i.start >= b.s && i.start < b.e;
+    const ic = buckets.map(b => L.filter(i => inB(b, i)).length), imax = Math.max(1, ...ic);
+    const incBuckets = buckets.map((b, k) => ({ label: b.label, top: ic[k] || '', h: Math.round(ic[k] / imax * 170), tip: b.name + ': ' + ic[k] + ' incidents' }));
+    const dc = buckets.map(b => VERDICTS.map(v => sent.filter(i => inB(b, i) && i.verdict === v.key).length));
+    const dmax = Math.max(1, ...dc.map(a => a.reduce((x, y) => x + y, 0)));
+    const decBuckets = buckets.map((b, k) => { const tot = dc[k].reduce((x, y) => x + y, 0); return { label: b.label, top: tot || '', tip: b.name + ': ' + VERDICTS.map((v, j) => v.key + ' ' + dc[k][j]).join(', '), segs: VERDICTS.map((v, j) => ({ h: Math.round(dc[k][j] / dmax * 170), color: v.color })).filter(s => s.h > 0) }; });
+    const peakIdx = ic.indexOf(Math.max(...ic));
+    const RCOL = ['var(--color-primary-500)', 'var(--color-teal-500)', 'var(--color-violet-500)', 'var(--color-pink-500)', 'var(--color-secondary-gray-500)', 'var(--color-red-600)', 'var(--color-indigo-700)', 'var(--color-blue-500)'];
+    const RSER = [...RESOLUTIONS.map((r, j) => ({ key: r[0], label: r[0], color: RCOL[j], test: i => !i.open && i.resolution === r[0] })), { key: 'open', label: 'Left open', color: 'var(--color-amber-500)', test: i => i.open }];
+    const rc = buckets.map(b => RSER.map(r => L.filter(i => inB(b, i) && r.test(i)).length));
+    const rmax = Math.max(1, ...rc.map(a => a.reduce((x, y) => x + y, 0)));
+    const resBuckets = buckets.map((b, k) => { const tot = rc[k].reduce((x, y) => x + y, 0); return { label: b.label, top: tot || '', tip: b.name + ': ' + RSER.map((r, j) => r.label + ' ' + rc[k][j]).join(', '), segs: RSER.map((r, j) => ({ h: Math.round(rc[k][j] / rmax * 210), color: r.color })).filter(x => x.h > 0) }; });
+
+    const tile = (title, m, denom, fixed) => { let e = fixed ? fixed.map(([k]) => [k, m.get(k) || 0]) : [...m.entries()].sort((a, b) => b[1] - a[1]); const top = e.slice(0, 8), max = Math.max(1, ...top.map(x => x[1])); return { title, items: top.map(([label, c]) => ({ label, n: c, pct: pct(c, denom), w: Math.round(c / max * 100) })), more: e.length > 8 ? 'and ' + (e.length - 8) + ' more' : '' }; };
+    const tiles = [
+      tile('By resolution (closed only)', countBy(closed, i => i.resolution), closed.length),
+      tile('By resolution time (closed only)', countBy(closed, i => RT_BUCKETS.find(b => b[1](i.resSec))[0]), closed.length, RT_BUCKETS),
+      tile('By incident type', countBy(L, i => i.type), n),
+      tile('By priority', countBy(L, i => i.priority), n),
+      tile('By operator', countBy(L, i => i.operator), n),
+    ];
+    const tilesLoc = [
+      tile('By account', countBy(L, i => i.account), n),
+      tile('By partition', countBy(L, i => i.partition), n),
+      tile('By zone', countBy(L, i => i.zone), n),
+    ];
+
+    const insights = [];
+    if (n) {
+      const mr = mode(closed, i => i.resolution); if (mr) insights.push({ pre: 'Most common resolution: ', strong: mr[0], post: ', ' + mr[1] + ' incidents (' + pct(mr[1], closed.length) + ' of closed).' });
+      insights.push({ pre: '', strong: cont + ' incidents', post: ' (' + pct(cont, closed.length) + ' of closed) were resolved with police dispatched.' });
+      insights.push({ pre: '', strong: over50 + ' incidents', post: ' took more than 50 s to resolve. Median ' + fmtDur(med) + ', p90 ' + fmtDur(p90) + '.' });
+      const mz = mode(L, i => i.zone); if (mz) insights.push({ pre: 'Busiest zone: ', strong: mz[0], post: ' with ' + mz[1] + ' incidents.' });
+      const z3 = [...countBy(L, i => i.zone).values()].filter(c => c >= 3).length; if (z3) insights.push({ pre: '', strong: z3 + ' zones', post: ' raised 3 or more incidents. Check them for tuning or a recurring issue.' });
+      const ma = mode(L, i => i.alertNames); if (ma) insights.push({ pre: 'Most common alert: ', strong: ma[0], post: ', seen in ' + ma[1] + ' incidents (' + pct(ma[1], n) + ').' });
+      insights.push({ pre: 'Peak ' + (hourly ? 'hour' : 'day') + ': ', strong: buckets[peakIdx].name, post: ' with ' + ic[peakIdx] + ' incidents.' });
+      const unc = sent.filter(i => i.verdict === 'Unclear').length; if (sent.length) insights.push({ pre: 'Lumana verification returned ', strong: 'Unclear for ' + pct(unc, sent.length), post: ' of alerts sent to agents.' });
+    }
+
+    const orgRows = [O1, O2].map(o => { const x = L.filter(i => i.org === o), s = x.filter(i => i.sent), c = k => s.filter(i => i.verdict === k).length; return { name: o, inc: x.length, medRes: fmtDur(median(x.filter(i => !i.open).map(i => i.resSec))), sent: s.length, ver: c('Verified incident'), no: c('No incident'), unc: c('Unclear'), to: c('Timed out'), medDec: fmtDur(median(s.filter(i => i.verdict !== 'Timed out').map(i => i.decSec))) }; }).filter(r => r.inc);
+    const opRows = OPERATORS.map(([o]) => { const x = L.filter(i => i.operator === o), cl = x.filter(i => !i.open), r = cl.map(i => i.resSec), dec = x.filter(i => i.sent && i.verdict !== 'Timed out'), m = mode(cl, i => i.resolution); return { name: o, inc: x.length, alerts: x.reduce((a, i) => a + i.alertCount, 0), medRes: fmtDur(median(r)), avgRes: fmtDur(r.length ? r.reduce((a, b) => a + b, 0) / r.length : null), dec: dec.length, medDec: fmtDur(median(dec.map(i => i.decSec))), common: m ? m[0] + ' (' + m[1] + ')' : '—' }; }).filter(r => r.inc).sort((a, b) => b.inc - a.inc);
+    const typeRows = []; EVENTS.forEach(e => e.alerts.forEach(a => { if (typeRows.find(t => t.type === e.type && t.alert === a)) return; const x = L.filter(i => i.type === e.type && i.alertNames.includes(a)); if (x.length) typeRows.push({ type: e.type, alert: a, inc: x.length, alerts: x.reduce((s, i) => s + i.alerts[a], 0), medRes: fmtDur(median(x.filter(i => !i.open).map(i => i.resSec))) }); }));
+    typeRows.sort((a, b) => b.inc - a.inc);
+    const slowRows = [...closed].sort((a, b) => b.resSec - a.resSec).slice(0, 10).map(i => ({ ...incRow(i), onOpen: () => this.setState({ sel: i.num, tab: 0 }), rowBg: this.state.sel === i.num ? 'var(--color-background-accent-primary-subtlest)' : 'transparent' }));
+    return { incKpis, verKpis, incBuckets, decBuckets, tilesLoc, resBuckets, resLegend: RSER.map(r => ({ label: r.label, color: r.color })), resChartTitle: hourly ? 'Incidents per hour by resolution' : 'Incidents per day by resolution', tiles, insights, orgRows, opRows, typeRows, slowRows,
+      incChartTitle: hourly ? 'Incidents per hour' : 'Incidents per day', decChartTitle: hourly ? 'Decisions per hour' : 'Decisions per day',
+      chartSub: hourly ? 'One column per hour. Periods longer than 24 hours switch to a daily view.' : 'One column per day. The number above each column is the total.' };
+  }
+
+  pickerVals() {
+    const { pk } = this.state;
+    const open = scr => () => { const f = this.state[scr]; const m = new Date(f.from || NOW); m.setDate(1); m.setHours(0, 0, 0, 0); this.setState({ pk: { scr, tab: f.from ? 1 : 0, n: f.n, unit: f.unit, from: f.from, to: f.to ? f.to - 24 * HR : null, month: m.getTime() } }); };
+    const up = o => this.setState(s => ({ pk: { ...s.pk, ...o } }));
+    const vals = { pkOpen: { r: !!pk && pk.scr === 'r', d: !!pk && pk.scr === 'd' }, pkOpenFn: { r: open('r'), d: open('d') }, dateLabel: { r: dateLabelOf(this.state.r), d: dateLabelOf(this.state.d) },
+      pkCancel: () => this.setState({ pk: null }) };
+    if (!pk) return { ...vals, pk: {}, pkTabs: [], pkGroups: [], pkDays: [], pkWeekdays: [] };
+    const sel = (c) => c ? { bg: 'var(--color-background-button-primary-default)', color: 'var(--color-text-inverse)' } : { bg: 'var(--color-elevation-surface-subtle)', color: 'var(--color-text-default)' };
+    const groups = [['Minutes', [5, 10, 15, 20, 30, 45]], ['Hours', [1, 2, 3, 6, 8, 12]], ['Days', [1, 2, 3, 4, 5, 6]], ['Weeks', [1, 2, 3, 4, 5, 6]]];
+    const m = new Date(pk.month), y = m.getFullYear(), mo = m.getMonth(), first = (m.getDay() + 6) % 7, dim = new Date(y, mo + 1, 0).getDate();
+    const days = []; for (let k = 0; k < first; k++) days.push({ label: '', on: null, bg: 'transparent', color: 'inherit', op: 1, cursor: 'default' });
+    for (let dd = 1; dd <= dim; dd++) { const t = new Date(y, mo, dd).getTime(); const future = t > NOW; const end = t === pk.from || t === pk.to; const inR = pk.from && pk.to && t > pk.from && t < pk.to;
+      days.push({ label: dd, cursor: future ? 'default' : 'pointer', op: future ? 0.32 : 1, bg: end ? 'var(--color-background-button-primary-default)' : inR ? 'var(--color-background-accent-primary-subtlest)' : 'transparent', color: end ? 'var(--color-text-inverse)' : 'var(--color-text-default)',
+        on: future ? null : () => this.setState(s => { const p = s.pk; if (!p.from || p.to) return { pk: { ...p, from: t, to: null } }; return { pk: { ...p, from: Math.min(p.from, t), to: Math.max(p.from, t) } }; }) }); }
+    const fmtD = t => MON[new Date(t).getMonth()] + ' ' + new Date(t).getDate() + ', ' + new Date(t).getFullYear();
+    return { ...vals, pk: { ...pk, nStr: String(pk.n) },
+      pkTabs: ['Relative', 'Calendar'].map((label, j) => ({ label, on: () => up({ tab: j }), color: pk.tab === j ? 'var(--color-icon-primary-default)' : 'var(--color-text-subtlest)', shadow: pk.tab === j ? 'inset 0 -2px 0 var(--color-border-selected-default)' : 'none' })),
+      pkRelative: pk.tab === 0, pkCalendar: pk.tab === 1,
+      pkGroups: groups.map(([label, ns]) => ({ label, chips: ns.map(n => ({ n, on: () => up({ n, unit: label }), ...sel(pk.unit === label && pk.n === n) })) })),
+      pkUnitOptions: Object.keys(UNITS).map(u => ({ value: u, label: u })),
+      pkSetN: e => { const v = parseInt(e && e.target ? e.target.value : e, 10); up({ n: isNaN(v) ? 1 : Math.max(1, v) }); }, pkSetUnit: u => up({ unit: u }),
+      pkMonthLabel: ['January','February','March','April','May','June','July','August','September','October','November','December'][mo] + ' ' + y,
+      pkPrev: () => up({ month: new Date(y, mo - 1, 1).getTime() }), pkNext: () => { if (new Date(y, mo + 1, 1).getTime() <= NOW) up({ month: new Date(y, mo + 1, 1).getTime() }); },
+      pkWeekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], pkDays: days,
+      pkCalLabel: pk.from ? (pk.to ? fmtD(pk.from) + ' \u2013 ' + fmtD(pk.to) : fmtD(pk.from) + ' \u2013 select an end date') : 'Select a start date',
+      pkDone: () => this.setState(s => { const p = s.pk, f = { ...s[p.scr] }; if (p.tab === 1 && p.from) { f.from = p.from; f.to = Math.min(NOW, (p.to || p.from) + 24 * HR); } else { f.from = null; f.to = null; f.n = p.n; f.unit = p.unit; } return { [p.scr]: f, pk: null, limit: 50 }; }),
+    };
+  }
+
+  drawerVals() {
+    const i = this.state.sel && DATA.find(x => x.num === this.state.sel);
+    const tabs = ['overview', 'log'];
+    const NS = window.LumanaDesignSystem_1b2e75 || {};
+    const isTab = {}; tabs.forEach((k, j) => { isTab[k] = this.state.tab === j; });
+    const footer = i ? React.createElement('div', { style: { padding: '12px 24px', fontSize: 12, lineHeight: '20px', color: 'var(--color-text-subtle)', background: 'var(--color-elevation-surface-subtle)' } }, detail(i).footerText) : null;
+    const v = this.state.views || { object: true, playback: true, live: true };
+    return {
+      hasSel: !!i, sel: i ? detail(i) : {}, tab: this.state.tab, isTab,
+      drawerTabs: i ? ['Overview', 'Activity log'] : [], views: v,
+      viewChips: [['object', 'Object'], ['playback', 'Playback'], ['live', 'Live']].map(([k, label]) => ({ label, on: () => this.setState({ views: { ...v, [k]: !v[k] } }), bg: v[k] ? 'var(--color-background-accent-primary-subtlest)' : 'transparent', color: v[k] ? 'var(--color-text-primary-bold)' : 'var(--color-text-subtlest)', check: v[k] ? 1 : 0 })),
+      setTab: t => this.setState({ tab: t }), closeSel: () => this.setState({ sel: null, tab: 0 }),
+      drawerW: Math.max(560, Math.min(1100, (typeof window !== 'undefined' ? window.innerWidth : 1600) - 65 - 300)),
+      drawerFooter: footer,
+      tiles3: [{ label: 'Snapshot', dot: 'var(--color-text-subtlest)' }, { label: 'Playback', dot: 'var(--color-primary-500)' }, { label: 'Live', dot: 'var(--color-red-600)' }],
+    };
+  }
+
+  renderVals() {
+    const page = this.state.page || (this.props.startScreen === 'Dashboard' ? 'dashboard' : 'reports');
+    const { r, d, sort, limit } = this.state;
+    const list = DATA.filter(i => match(i, r));
+    const dir = sort.dir === 'desc' ? -1 : 1;
+    const val = { start: i => i.start, priority: i => PRIO_RANK[i.priority] * 1e13 + i.start, res: i => i.open ? -1 : i.resSec, alerts: i => i.alertCount * 1e13 + i.start }[sort.key];
+    list.sort((a, b) => (val(a) - val(b)) * dir);
+    const sortBy = {}, sortIcon = {}, sortColor = {};
+    ['start', 'priority', 'res', 'alerts'].forEach(k => {
+      sortBy[k] = () => this.setState(s => ({ sort: { key: k, dir: s.sort.key === k && s.sort.dir === 'desc' ? 'asc' : 'desc' } }));
+      sortIcon[k] = sort.key === k && sort.dir === 'asc' ? 'ui-icon-table-order-arrow-asc' : 'ui-icon-table-order-arrow-desc';
+      sortColor[k] = sort.key === k ? 'var(--color-icon-selected)' : 'var(--color-text-disabled)';
+    });
+    const rSet = this.setters('r'), dSet = this.setters('d');
+    return {
+      themeClass: (this.props.theme ?? 'dark') === 'dark' ? 'dark-theme' : '',
+      rowH: (this.props.density ?? 'Standard') === 'Compact' ? 52 : 72,
+      page, isReports: page === 'reports', isDashboard: page === 'dashboard',
+      pageTitle: page === 'reports' ? 'Incident reports' : 'Incidents and verification',
+      setPage: p => { if (p === 'reports' || p === 'dashboard') this.setState({ page: p, sel: null, tab: 0 }); },
+      navItems: [
+        { value: 'apps', label: 'Apps', icon: 'ui-icon-apps-sidebar' },
+        { value: 'console', label: 'Operator console', icon: 'ui-icon-help-center-sidebar', separator: true },
+        { value: 'reports', label: 'Incident reports', icon: 'ui-icon-controls-event-sidebar' },
+        { value: 'dashboard', label: 'Dashboard', icon: 'ui-icon-dashboard-sidebar' },
+      ],
+      ...this.pickerVals(),
+      rtOptions: RT.map(x => ({ value: x.value, label: x.label })),
+      rf: r, rSet, rOpts: filterOpts(r),
+      rSearch: e => rSet.q(e && e.target ? e.target.value : e), rSearchClear: () => rSet.q(''),
+      rClear: () => this.setState({ r: { ...R_DEF }, limit: 50 }),
+      rCountLabel: list.length + ' incidents found',
+      rows: list.slice(0, limit).map(i => { const on = this.state.sel === i.num; return { ...incRow(i), onOpen: () => this.setState({ sel: i.num }), rowBg: on ? 'var(--color-background-accent-primary-subtlest)' : 'transparent', cellBg: on ? 'var(--color-elevation-surface-subtle)' : 'var(--color-elevation-surface-default)', cellShadow: on ? 'inset 3px 0 0 var(--color-border-selected-default), inset -1px 0 0 var(--color-border-default)' : 'inset -1px 0 0 var(--color-border-default)' }; }),
+      ...this.drawerVals(), hasMore: list.length > limit, noRows: !list.length,
+      showMore: () => this.setState(s => ({ limit: s.limit + 50 })),
+      sortBy, sortIcon, sortColor,
+      d, dSet, dOpts: filterOpts(d), dClear: () => this.setState({ d: { ...D_DEF } }),
+      legend: VERDICTS.map(v => ({ label: v.key, color: v.color })),
+      ...this.dashboard(d),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -118,6 +118,7 @@
 <th style="position:sticky;top:0;z-index:2;border-top:none;cursor:pointer;white-space:nowrap" onClick="{{ sortBy.priority }}"><div style="display:flex;align-items:center;gap:4px">Priority <span class="{{ sortIcon.priority }}" style="font-size:8px;line-height:1;color:{{ sortColor.priority }}"></span></div></th>
 <th style="position:sticky;top:0;z-index:2;border-top:none">Status</th>
 <th style="position:sticky;top:0;z-index:2;border-top:none">Resolution</th>
+<th style="position:sticky;top:0;z-index:2;border-top:none;white-space:nowrap;text-align:right">Time to pick</th>
 <th style="position:sticky;top:0;z-index:2;border-top:none;cursor:pointer;white-space:nowrap" onClick="{{ sortBy.res }}"><div style="display:flex;align-items:center;justify-content:flex-end;gap:4px">Resolution time <span class="{{ sortIcon.res }}" style="font-size:8px;line-height:1;color:{{ sortColor.res }}"></span></div></th>
 <th style="position:sticky;top:0;z-index:2;border-top:none">Operator</th>
 <th style="position:sticky;top:0;z-index:2;border-top:none">Organization</th>
@@ -141,6 +142,7 @@
 <td><x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ r.prioTone }}" hint-size="60px,20px">{{ r.priority }}</x-import></td>
 <td><x-import component-from-global-scope="LumanaDesignSystem_1b2e75.Badge" tone="{{ r.stateTone }}" hint-size="56px,20px">{{ r.state }}</x-import></td>
 <td style="white-space:nowrap"><div style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px">{{ r.resolution }}</span><div title="Lumana verification" style="display:flex;align-items:center;gap:6px;font-size:12px;line-height:20px;color:var(--color-text-subtlest)"><span style="width:8px;height:8px;border-radius:2px;flex-shrink:0;background:{{ r.verdictColor }}"></span><span>{{ r.verdict }} · {{ r.decision }}</span></div></div></td>
+<td style="white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums">{{ r.pick }}</td>
 <td style="white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:500;color:{{ r.resTimeColor }}">{{ r.resTime }}</td>
 <td style="white-space:nowrap">{{ r.operator }}</td>
 <td style="white-space:nowrap">{{ r.org }}</td>
@@ -339,10 +341,10 @@
 </div>
 <div style="overflow-x:auto;border:1px solid var(--color-border-default);border-radius:4px">
 <table class="ui-table td-40" style="border:none">
-<thead><tr class="header"><th style="border-top:none">Incident type</th><th style="border-top:none">Alert name</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Median resolution</th></tr></thead>
+<thead><tr class="header"><th style="border-top:none">Incident type</th><th style="border-top:none">Alert name</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Time to pick</th><th style="border-top:none;text-align:right">Median resolution</th></tr></thead>
 <tbody>
 <sc-for list="{{ typeRows }}" as="o" hint-placeholder-count="4">
-<tr><td style="white-space:nowrap;font-weight:500">{{ o.type }}</td><td style="white-space:nowrap">{{ o.alert }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.medRes }}</td></tr>
+<tr><td style="white-space:nowrap;font-weight:500">{{ o.type }}</td><td style="white-space:nowrap">{{ o.alert }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.pick }}</td><td style="text-align:right">{{ o.medRes }}</td></tr>
 </sc-for>
 </tbody>
 </table>
@@ -353,10 +355,10 @@
 <div style="font-size:16px;line-height:24px;font-weight:500">By operator</div>
 <div style="overflow-x:auto;border:1px solid var(--color-border-default);border-radius:4px">
 <table class="ui-table td-40" style="border:none">
-<thead><tr class="header"><th style="border-top:none">Operator</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Median resolution</th><th style="border-top:none;text-align:right">Average resolution</th><th style="border-top:none;text-align:right">Verification decisions</th><th style="border-top:none;text-align:right">Median time to decision</th><th style="border-top:none">Most common resolution</th></tr></thead>
+<thead><tr class="header"><th style="border-top:none">Operator</th><th style="border-top:none;text-align:right">Incidents</th><th style="border-top:none;text-align:right">Alerts</th><th style="border-top:none;text-align:right">Time to pick</th><th style="border-top:none;text-align:right">Median resolution</th><th style="border-top:none;text-align:right">Average resolution</th><th style="border-top:none;text-align:right">Verification decisions</th><th style="border-top:none">Most common resolution</th></tr></thead>
 <tbody>
 <sc-for list="{{ opRows }}" as="o" hint-placeholder-count="4">
-<tr><td style="white-space:nowrap">{{ o.name }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.medRes }}</td><td style="text-align:right">{{ o.avgRes }}</td><td style="text-align:right">{{ o.dec }}</td><td style="text-align:right">{{ o.medDec }}</td><td style="white-space:nowrap">{{ o.common }}</td></tr>
+<tr><td style="white-space:nowrap">{{ o.name }}</td><td style="text-align:right">{{ o.inc }}</td><td style="text-align:right">{{ o.alerts }}</td><td style="text-align:right">{{ o.pick }}</td><td style="text-align:right">{{ o.medRes }}</td><td style="text-align:right">{{ o.avgRes }}</td><td style="text-align:right">{{ o.dec }}</td><td style="white-space:nowrap">{{ o.common }}</td></tr>
 </sc-for>
 </tbody>
 </table>
@@ -549,6 +551,7 @@ function generate() {
     }
     out.push({
       title: ev.title, type: ev.type, policy: ev.policy, alerts: counts, alertNames: Object.keys(counts), alertCount: nAlerts,
+      pickSec: (() => { const p = 2 + Math.round(((Math.floor(start / 1000) * 7919) % 997) / 997 * 40); return resSec ? Math.max(1, Math.min(p, resSec - 1)) : p; })(),
       priority, open, resolution, resType: resolution ? RES_TYPE[resolution] : null, resSec, start,
       update: open ? start + rnd() * age * HR * 0.5 : start + resSec * 1000, close: open ? null : start + resSec * 1000,
       zone, partition, account: acc.name, org: acc.org, operator: pickW(OPERATORS, o => o[1])[0],
@@ -611,7 +614,7 @@ function incRow(i) {
     key: i.num, title: i.title, incId: 'INC-' + i.num, policy: i.policy, startDate: fmtDate(i.start), startTime: fmtTime(i.start),
     priority: i.priority, prioTone: PRIO_TONE[i.priority], state: i.open ? 'Open' : 'Closed', stateTone: i.open ? 'warning' : 'success',
     resolution: i.resolution || '—', resType: i.resType || '', hasResType: !!i.resType, resTypeTone: i.resType === CONT ? 'warning' : 'neutral',
-    resTime: i.open ? '—' : fmtDur(i.resSec), resTimeColor: !i.open && i.resSec > 50 ? 'var(--color-text-alert-default)' : 'var(--color-text-default)',
+    pick: fmtDur(i.pickSec), resTime: i.open ? '—' : fmtDur(i.resSec), resTimeColor: !i.open && i.resSec > 50 ? 'var(--color-text-alert-default)' : 'var(--color-text-default)',
     verdict: i.verdict || 'Not sent to', verdictColor: i.verdict ? VCOLOR[i.verdict] : 'var(--color-border-default)', decision: i.verdict ? (i.verdict === 'Timed out' ? 'no answer in 60s' : fmtDur(i.decSec)) : 'Lumana verification',
     alertsText, alertCountLabel: i.alertCount + (i.alertCount > 1 ? ' alerts' : ' alert'),
     zone: i.zone, partition: i.partition, account: i.account, org: i.org, operator: i.operator,
@@ -676,6 +679,7 @@ class Component extends DCLogic {
       { label: 'Incidents', value: n, sub: 'in selected period' },
       { label: 'Closed', value: closed.length, sub: pct(closed.length, n) + ' of incidents' },
       { label: 'Alerts', value: alerts, sub: (n ? (alerts / n).toFixed(1) : 0) + ' per incident' },
+      { label: 'Time to pick', value: fmtDur(median(L.map(i => i.pickSec))), sub: 'median, from start to pickup' },
       { label: 'Median resolution time', value: fmtDur(med), sub: 'from start to close' },
       { label: 'p90 resolution time', value: fmtDur(p90), sub: over50 + ' took more than 50 s' },
     ];
@@ -728,7 +732,7 @@ class Component extends DCLogic {
     }
 
     const orgRows = [O1, O2].map(o => { const x = L.filter(i => i.org === o), s = x.filter(i => i.sent), c = k => s.filter(i => i.verdict === k).length; return { name: o, inc: x.length, medRes: fmtDur(median(x.filter(i => !i.open).map(i => i.resSec))), sent: s.length, ver: c('Verified incident'), no: c('No incident'), unc: c('Unclear'), to: c('Timed out'), medDec: fmtDur(median(s.filter(i => i.verdict !== 'Timed out').map(i => i.decSec))) }; }).filter(r => r.inc);
-    const opRows = OPERATORS.map(([o]) => { const x = L.filter(i => i.operator === o), cl = x.filter(i => !i.open), r = cl.map(i => i.resSec), dec = x.filter(i => i.sent && i.verdict !== 'Timed out'), m = mode(cl, i => i.resolution); return { name: o, inc: x.length, alerts: x.reduce((a, i) => a + i.alertCount, 0), medRes: fmtDur(median(r)), avgRes: fmtDur(r.length ? r.reduce((a, b) => a + b, 0) / r.length : null), dec: dec.length, medDec: fmtDur(median(dec.map(i => i.decSec))), common: m ? m[0] + ' (' + m[1] + ')' : '—' }; }).filter(r => r.inc).sort((a, b) => b.inc - a.inc);
+    const opRows = OPERATORS.map(([o]) => { const x = L.filter(i => i.operator === o), cl = x.filter(i => !i.open), r = cl.map(i => i.resSec), dec = x.filter(i => i.sent && i.verdict !== 'Timed out'), m = mode(cl, i => i.resolution); return { name: o, inc: x.length, alerts: x.reduce((a, i) => a + i.alertCount, 0), medRes: fmtDur(median(r)), avgRes: fmtDur(r.length ? r.reduce((a, b) => a + b, 0) / r.length : null), dec: dec.length, pick: fmtDur(median(x.map(i => i.pickSec))), common: m ? m[0] + ' (' + m[1] + ')' : '—' }; }).filter(r => r.inc).sort((a, b) => b.inc - a.inc);
     const typeRows = []; EVENTS.forEach(e => e.alerts.forEach(a => { if (typeRows.find(t => t.type === e.type && t.alert === a)) return; const x = L.filter(i => i.type === e.type && i.alertNames.includes(a)); if (x.length) typeRows.push({ type: e.type, alert: a, inc: x.length, alerts: x.reduce((s, i) => s + i.alerts[a], 0), medRes: fmtDur(median(x.filter(i => !i.open).map(i => i.resSec))) }); }));
     typeRows.sort((a, b) => b.inc - a.inc);
     const slowRows = [...closed].sort((a, b) => b.resSec - a.resSec).slice(0, 10).map(i => ({ ...incRow(i), onOpen: () => this.setState({ sel: i.num, tab: 0 }), rowBg: this.state.sel === i.num ? 'var(--color-background-accent-primary-subtlest)' : 'transparent' }));
@@ -802,7 +806,7 @@ class Component extends DCLogic {
       themeClass: (this.props.theme ?? 'dark') === 'dark' ? 'dark-theme' : '',
       rowH: (this.props.density ?? 'Standard') === 'Compact' ? 52 : 72,
       page, isReports: page === 'reports', isDashboard: page === 'dashboard',
-      pageTitle: page === 'reports' ? 'Incident reports' : 'Incidents and verification',
+      pageTitle: page === 'reports' ? 'Incidents report' : 'Control center dashboard',
       setPage: p => { if (p === 'reports' || p === 'dashboard') this.setState({ page: p, sel: null, tab: 0 }); },
       navItems: [
         { value: 'apps', label: 'Apps', icon: 'ui-icon-apps-sidebar' },
